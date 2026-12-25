@@ -1,0 +1,17 @@
+node_modules/
+dist/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+# Gästedaten gehören niemals in dieses Repository
+*.db
+*.db-*
+*.sqlite*
+*.csv
+*.dump
+*.gpg
+import*.sql
+buchungsportal-*.json
