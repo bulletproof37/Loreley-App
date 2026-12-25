@@ -31,7 +31,7 @@ export default function MonthHeader({ year, dayWidth }: MonthHeaderProps) {
   }, [year]);
 
   return (
-    <div className="flex border-b border-gray-300 bg-gray-50">
+    <div className="flex h-8 border-b border-gray-300 bg-gray-50">
       {months.map((month, index) => (
         <div
           key={index}

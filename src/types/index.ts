@@ -3,6 +3,9 @@ export interface House {
   id: number;
   name: string;
   price_per_night: number;
+  /** Neuer Preis für Anreisen ab next_price_from */
+  next_price_per_night?: number | null;
+  next_price_from?: string | null;
   sort_order: number;
 }
 
@@ -61,6 +64,7 @@ export interface BookingInput {
 // Einstellungen
 export interface Settings {
   company_name: string;
+  company_contact: string;
   company_address: string;
   company_zip: string;
   company_city: string;

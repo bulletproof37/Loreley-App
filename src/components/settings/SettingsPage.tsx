@@ -63,6 +63,15 @@ export default function SettingsPage({ settings, loading, updateSettings }: Prop
               />
             </div>
             <div>
+              <label htmlFor="st-11" className={labelClass}>Ansprechpartnerin (für die PDFs)</label>
+              <input id="st-11"
+                type="text"
+                className={inputClass}
+                value={form.company_contact}
+                onChange={e => handleChange('company_contact', e.target.value)}
+              />
+            </div>
+            <div>
               <label htmlFor="st-2" className={labelClass}>Straße</label>
               <input id="st-2"
                 type="text"

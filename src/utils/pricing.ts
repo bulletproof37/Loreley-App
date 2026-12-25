@@ -1,4 +1,11 @@
+import { House } from '../types';
 import { DEFAULTS } from './constants';
+
+/** Listenpreis eines Hauses, maßgeblich ist das Anreisedatum */
+export function housePrice(house: House, checkIn?: string): number {
+  const { next_price_from: from, next_price_per_night: next } = house;
+  return checkIn && from && next != null && checkIn >= from ? next : house.price_per_night;
+}
 
 interface PriceCalculationInput {
   pricePerNight: number;

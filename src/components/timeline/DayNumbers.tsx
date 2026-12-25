@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { getDaysInYear, isWeekend } from '../../utils/dateUtils';
-import { isHoliday } from '../../utils/holidays';
+import { getDaysInYear } from '../../utils/dateUtils';
+import { isGreyDay } from '../../utils/holidays';
 
 interface DayNumbersProps {
   year: number;
@@ -15,9 +15,7 @@ export default function DayNumbers({ year, dayWidth }: DayNumbersProps) {
       {days.map((date, index) => {
         const dayOfMonth = date.getDate();
         const isFirstOfMonth = dayOfMonth === 1;
-        const isWeekendDay = isWeekend(date);
-        const isHolidayDay = isHoliday(date);
-        const isSpecialDay = isWeekendDay || isHolidayDay;
+        const isSpecialDay = isGreyDay(date);
 
         return (
           <div

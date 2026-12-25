@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Booking, BookingInput, House, ValidationError, Settings, Block, BlockInput } from '../../types';
 import { LABELS, DEFAULTS } from '../../utils/constants';
 import { validateBooking, hasErrors } from '../../utils/validation';
+import { housePrice } from '../../utils/pricing';
 import { toISODateString } from '../../utils/dateUtils';
 import { notifyError } from '../../lib/notify';
 import BookingForm from './BookingForm';
@@ -112,7 +113,7 @@ export default function BookingModal({
           guest_city: '',
           guest_count: undefined,
           dog_count: DEFAULTS.DOG_COUNT,
-          price_per_night: house?.price_per_night || 0,
+          price_per_night: house ? housePrice(house, preselectedDate && toISODateString(preselectedDate)) : 0,
           notes: ''
         });
         const from = preselectedDate ? toISODateString(preselectedDate) : '';
@@ -145,10 +146,18 @@ export default function BookingModal({
         const checkOut = new Date(y, m - 1, d + 2);
         updated.check_out = toISODateString(checkOut);
       }
+      // Neue Buchungen: Listenpreis folgt dem Anreisedatum, solange er nicht von Hand geändert wurde.
+      // Bestehende Buchungen behalten ihren Preis.
+      if (field === 'check_in' && typeof value === 'string' && !booking) {
+        const house = houses.find(h => h.id === prev.house_id);
+        if (house && prev.price_per_night === housePrice(house, prev.check_in)) {
+          updated.price_per_night = housePrice(house, value);
+        }
+      }
       return updated;
     });
     setErrors(prev => prev.filter(e => e.field !== field));
-  }, []);
+  }, [booking, houses]);
 
   const handleSave = async () => {
     if (mode === 'block') {
@@ -238,6 +247,10 @@ export default function BookingModal({
 
   const handleDownloadPdf = async () => {
     if (!booking) return;
+    // Die Buchungsbestätigung sagt dem Gast, dass alles bezahlt ist.
+    if (booking.status === 'booking' && !booking.payment_received && !window.confirm(
+      'Bei dieser Buchung ist „Gesamtbetrag erhalten“ nicht gespeichert. In der Bestätigung steht, dass der Gesamtbetrag vollständig bezahlt ist. Trotzdem erstellen?'
+    )) return;
     try {
       const { downloadBookingPdf } = await import('../../pdf/download');
       await downloadBookingPdf(booking, houses, settings);

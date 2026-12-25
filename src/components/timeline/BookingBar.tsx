@@ -1,5 +1,6 @@
 import { Booking } from '../../types';
 import { calculateNights } from '../../utils/dateUtils';
+import { isDepositOnly, isPaymentOverdue } from '../../utils/payment';
 
 interface BookingBarProps {
   booking: Booking;
@@ -50,9 +51,14 @@ export default function BookingBar({
   const width = rightEnd - leftOffset;
 
   // Farbe je nach Status
-  const bgColor = booking.status === 'booking'
-    ? 'bg-booking hover:bg-booking-dark'
-    : 'bg-reservation hover:bg-reservation-dark';
+  const overdue = isPaymentOverdue(booking);
+  const depositOnly = isDepositOnly(booking);
+  const bgColor = overdue
+    ? 'bg-overdue hover:bg-overdue-dark'
+    : booking.status === 'booking'
+      ? 'bg-booking hover:bg-booking-dark'
+      : 'bg-reservation hover:bg-reservation-dark';
+  const hint = [overdue && 'Zahlung überfällig', depositOnly && 'nur Anzahlung erhalten'].filter(Boolean).join(', ');
 
   const handleClick = () => {
     onClick?.(booking);
@@ -60,13 +66,13 @@ export default function BookingBar({
 
   return (
     <div
-      className={`absolute top-1 bottom-1 ${bgColor} rounded text-white text-xs font-medium px-1 truncate flex items-center cursor-pointer transition-colors shadow-sm border border-black/20`}
+      className={`absolute top-1 bottom-1 ${bgColor} ${depositOnly ? 'hatched' : ''} rounded text-white text-xs font-medium px-1 truncate flex items-center cursor-pointer transition-colors shadow-sm border border-black/20`}
       style={{
         left: leftOffset,
         width: Math.max(width, 20)
       }}
       onClick={handleClick}
-      title={`${booking.guest_last_name} (${calculateNights(booking.check_in, booking.check_out)} Nächte)`}
+      title={`${booking.guest_last_name} (${calculateNights(booking.check_in, booking.check_out)} Nächte)${hint ? ` – ${hint}` : ''}`}
     >
       <span className="truncate">{booking.guest_last_name}</span>
     </div>

@@ -6,6 +6,7 @@ import { DEFAULTS } from '../utils/constants';
 
 const defaultSettings: Settings = {
   company_name: '',
+  company_contact: 'Svenja Bahl',
   company_address: '',
   company_zip: '',
   company_city: '',

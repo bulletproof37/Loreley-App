@@ -4,6 +4,7 @@ import { getDaysCountInYear } from '../../utils/dateUtils';
 import MonthHeader from './MonthHeader';
 import HouseRow from './HouseRow';
 import DayNumbers from './DayNumbers';
+import SpecialDaysRow from './SpecialDaysRow';
 import WeekdayRow from './WeekdayRow';
 import TimelinePdfModal from './TimelinePdfModal';
 
@@ -41,8 +42,8 @@ export default function YearTimeline({
   const daysInYear = useMemo(() => getDaysCountInYear(year), [year]);
   const totalWidth = daysInYear * DAY_WIDTH;
 
-  // Exakte Pixelhöhe: h-8 (32px) + h-5 (20px) Wochentage + h-6 (24px) + n × h-10 (40px) + 20px Scrollbar
-  const rowsHeight = 32 + 20 + 24 + houses.length * 40 + 20;
+  // Exakte Pixelhöhe: h-8 (32px) + h-5 (20px) Wochentage + h-6 (24px) + h-8 (32px) Feiertage/Ferien + n × h-10 (40px) + 20px Scrollbar
+  const rowsHeight = 32 + 20 + 24 + 32 + houses.length * 40 + 20;
 
   // Scroll zu heute beim ersten Laden
   useEffect(() => {
@@ -169,6 +170,8 @@ export default function YearTimeline({
             <div className="h-5 border-b border-gray-200 bg-gray-50" />
             {/* Platzhalter für Tagesnummern */}
             <div className="h-6 border-b border-gray-200 bg-gray-50" />
+            {/* Platzhalter für Feiertage und Ferien */}
+            <div className="h-8 border-b border-gray-300 bg-gray-50" />
             {/* Hausnamen */}
             {houses.map(house => (
               <div
@@ -197,6 +200,9 @@ export default function YearTimeline({
               {/* Tagesnummern */}
               <DayNumbers year={year} dayWidth={DAY_WIDTH} />
 
+              {/* Feiertage und Ferien */}
+              <SpecialDaysRow year={year} dayWidth={DAY_WIDTH} />
+
               {/* Hauszeilen */}
               {houses.map(house => (
                 <HouseRow
@@ -217,7 +223,7 @@ export default function YearTimeline({
       </div>
 
       {/* Legende */}
-      <div className="flex items-center justify-end space-x-6 px-4 py-2 bg-gray-50 border-t border-gray-200 text-sm">
+      <div className="flex items-center justify-end flex-wrap gap-x-6 gap-y-1 px-4 py-2 bg-gray-50 border-t border-gray-200 text-sm">
         <div className="flex items-center space-x-2">
           <div className="w-4 h-4 rounded bg-booking" />
           <span className="text-gray-600">Buchung</span>
@@ -227,12 +233,20 @@ export default function YearTimeline({
           <span className="text-gray-600">Reservierung</span>
         </div>
         <div className="flex items-center space-x-2">
+          <div className="w-4 h-4 rounded bg-overdue" />
+          <span className="text-gray-600">Zahlung überfällig</span>
+        </div>
+        <div className="flex items-center space-x-2">
+          <div className="w-4 h-4 rounded bg-gray-300 hatched" />
+          <span className="text-gray-600">Nur Anzahlung erhalten</span>
+        </div>
+        <div className="flex items-center space-x-2">
           <div className="w-4 h-4 rounded bg-block-period" />
           <span className="text-gray-600">Sperrzeit</span>
         </div>
         <div className="flex items-center space-x-2">
           <div className="w-4 h-4 rounded bg-weekend border border-gray-300" />
-          <span className="text-gray-600">Wochenende/Feiertag</span>
+          <span className="text-gray-600">Wochenende/Feiertag/Ferien (RLP)</span>
         </div>
       </div>
     </div>

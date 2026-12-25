@@ -1,5 +1,5 @@
-import { isWeekend, toISODateString } from '../../utils/dateUtils';
-import { isHoliday, getHolidayName } from '../../utils/holidays';
+import { toISODateString } from '../../utils/dateUtils';
+import { getSpecialDayName, isGreyDay } from '../../utils/holidays';
 
 interface DayCellProps {
   date: Date;
@@ -8,10 +8,7 @@ interface DayCellProps {
 }
 
 export default function DayCell({ date, dayWidth, onDayClick }: DayCellProps) {
-  const isWeekendDay = isWeekend(date);
-  const isHolidayDay = isHoliday(date);
-  const holidayName = getHolidayName(date);
-  const isSpecialDay = isWeekendDay || isHolidayDay;
+  const isSpecialDay = isGreyDay(date);
   const dayOfMonth = date.getDate();
   const isFirstOfMonth = dayOfMonth === 1;
 
@@ -28,7 +25,7 @@ export default function DayCell({ date, dayWidth, onDayClick }: DayCellProps) {
     <div
       className={`${baseClass} ${bgClass} ${borderClass}`}
       style={{ width: dayWidth, minWidth: dayWidth }}
-      title={holidayName || toISODateString(date)}
+      title={getSpecialDayName(date) || toISODateString(date)}
     >
       {/* Linke Hälfte (Vormittag/Abreise) */}
       <div

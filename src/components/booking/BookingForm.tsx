@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { BookingInput, BookingStatus, House, ValidationError } from '../../types';
 import { LABELS } from '../../utils/constants';
+import { housePrice } from '../../utils/pricing';
 import { getFieldError } from '../../utils/validation';
 
 interface BookingFormProps {
@@ -23,10 +24,10 @@ export default function BookingForm({
     if (formData.house_id && !formData.price_per_night) {
       const house = houses.find(h => h.id === formData.house_id);
       if (house) {
-        onChange('price_per_night', house.price_per_night);
+        onChange('price_per_night', housePrice(house, formData.check_in));
       }
     }
-  }, [formData.house_id, formData.price_per_night, houses, onChange]);
+  }, [formData.house_id, formData.price_per_night, formData.check_in, houses, onChange]);
 
   const inputClass = (field: string) => `
     input
@@ -91,7 +92,7 @@ export default function BookingForm({
             // Nachtpreis vom Haus übernehmen
             const house = houses.find(h => h.id === houseId);
             if (house) {
-              onChange('price_per_night', house.price_per_night);
+              onChange('price_per_night', housePrice(house, formData.check_in));
             }
           }}
           disabled={disabled}
@@ -100,7 +101,7 @@ export default function BookingForm({
           <option value="">Bitte wählen...</option>
           {houses.map((house) => (
             <option key={house.id} value={house.id}>
-              {house.name} ({house.price_per_night} € / Nacht)
+              {house.name} ({housePrice(house, formData.check_in)} € / Nacht)
             </option>
           ))}
         </select>

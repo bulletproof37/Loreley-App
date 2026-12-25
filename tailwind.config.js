@@ -18,6 +18,10 @@ export default {
           light: '#bfdbfe',
           dark: '#3b82f6'
         },
+        'overdue': {
+          DEFAULT: '#f97316', // Orange: Zahlung überfällig
+          dark: '#ea580c'
+        },
         'weekend': {
           DEFAULT: '#f3f4f6', // Hellgrau für Wochenenden/Feiertage
         },

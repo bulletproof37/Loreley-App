@@ -21,7 +21,7 @@ Node 22 oder neuer. `.env.example` nach `.env.local` kopieren und ausfüllen, da
 ## Einrichtung
 
 1. **Supabase:** Projekt in einer EU-Region anlegen.
-2. **SQL-Editor:** `0001_init.sql`, danach `0002_requests.sql` ausführen.
+2. **SQL-Editor:** `0001_init.sql`, danach `0002_requests.sql` und `0003_prices_2027.sql` ausführen.
 3. **Authentication:** Registrierung („Allow new users to sign up“) ausschalten, Mindestlänge des
    Passworts auf 12 setzen, als Site URL und Redirect URL die Adresse der GitHub-Seite eintragen.
 4. **Authentication > Users:** das eine Konto anlegen und danach im SQL-Editor freischalten:

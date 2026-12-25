@@ -22,7 +22,7 @@ export function getEasterSunday(year: number): Date {
 }
 
 /**
- * Berechnet alle deutschen Feiertage (bundesweit) für ein Jahr
+ * Berechnet alle deutschen Feiertage (Rheinland-Pfalz) für ein Jahr
  */
 export function getGermanHolidays(year: number): Map<string, string> {
   const holidays = new Map<string, string>();
@@ -56,7 +56,7 @@ export function getGermanHolidays(year: number): Map<string, string> {
   pfingstmontag.setDate(easter.getDate() + 50);
   holidays.set(formatDateKey(pfingstmontag), 'Pfingstmontag');
 
-  // Rheinland-Pfalz spezifische Feiertage (optional, aber im Architekturplan erwähnt)
+  // Zusätzlich in Rheinland-Pfalz
   // Fronleichnam: 60 Tage nach Ostersonntag
   const fronleichnam = new Date(easter);
   fronleichnam.setDate(easter.getDate() + 60);
@@ -78,29 +78,55 @@ function formatDateKey(date: Date): string {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Prüft ob ein Datum ein Feiertag ist
- */
-export function isHoliday(date: Date): boolean {
-  const year = date.getFullYear();
-  const holidays = getGermanHolidays(year);
-  return holidays.has(formatDateKey(date));
+export interface SchoolHoliday {
+  name: string;
+  from: string; // erster Ferientag
+  to: string;   // letzter Ferientag
 }
 
-/**
- * Gibt den Namen des Feiertags zurück (oder undefined)
- */
-export function getHolidayName(date: Date): string | undefined {
-  const year = date.getFullYear();
-  const holidays = getGermanHolidays(year);
-  return holidays.get(formatDateKey(date));
+// Schulferien Rheinland-Pfalz laut Bildungsministerium: https://bm.rlp.de/service/ferientermine
+// Veröffentlicht bis Schuljahr 2029/30. Neue Termine hier ergänzen.
+const SCHOOL_HOLIDAYS: SchoolHoliday[] = ([
+  ['Weihnachtsferien', '2025-12-22', '2026-01-07'],
+  ['Osterferien', '2026-03-30', '2026-04-10'],
+  ['Sommerferien', '2026-06-29', '2026-08-07'],
+  ['Herbstferien', '2026-10-05', '2026-10-16'],
+  ['Weihnachtsferien', '2026-12-23', '2027-01-08'],
+  ['Osterferien', '2027-03-22', '2027-04-02'],
+  ['Sommerferien', '2027-06-28', '2027-08-06'],
+  ['Herbstferien', '2027-10-04', '2027-10-15'],
+  ['Weihnachtsferien', '2027-12-23', '2028-01-07'],
+  ['Osterferien', '2028-04-10', '2028-04-21'],
+  ['Sommerferien', '2028-07-03', '2028-08-11'],
+  ['Herbstferien', '2028-10-09', '2028-10-20'],
+  ['Weihnachtsferien', '2028-12-21', '2029-01-08'],
+  ['Osterferien', '2029-03-26', '2029-04-06'],
+  ['Sommerferien', '2029-07-16', '2029-08-24'],
+  ['Herbstferien', '2029-10-22', '2029-11-02'],
+  ['Weihnachtsferien', '2029-12-24', '2030-01-09'],
+  ['Osterferien', '2030-04-15', '2030-04-30']
+] as const).map(([name, from, to]) => ({ name, from, to }));
+
+/** Ferien, die das Jahr berühren */
+export function getSchoolHolidays(year: number): SchoolHoliday[] {
+  return SCHOOL_HOLIDAYS.filter(v => v.from <= `${year}-12-31` && v.to >= `${year}-01-01`);
 }
 
-/**
- * Prüft ob ein Datum ein Wochenende oder Feiertag ist
- */
-export function isWeekendOrHoliday(date: Date): boolean {
-  const day = date.getDay();
-  const isWeekend = day === 0 || day === 6;
-  return isWeekend || isHoliday(date);
+/** Feiertage zur Beschriftung; die beiden Weihnachtstage stehen direkt nebeneinander und werden zusammengefasst */
+export function getHolidayLabels(year: number): { date: string; name: string }[] {
+  return [...getGermanHolidays(year)]
+    .filter(([date]) => date !== `${year}-12-26`)
+    .map(([date, name]) => ({ date, name: date === `${year}-12-25` ? 'Weihnachten' : name }));
+}
+
+/** Name von Feiertag und/oder Ferien, sonst undefined */
+export function getSpecialDayName(date: Date): string | undefined {
+  const key = formatDateKey(date);
+  const vacation = SCHOOL_HOLIDAYS.find(v => v.from <= key && key <= v.to)?.name;
+  return [getGermanHolidays(date.getFullYear()).get(key), vacation].filter(Boolean).join(', ') || undefined;
+}
+
+/** Wochenende, Feiertag oder Ferientag: wird in der Timeline grau hinterlegt */
+export function isGreyDay(date: Date): boolean {
+  return date.getDay() === 0 || date.getDay() === 6 || getSpecialDayName(date) !== undefined;
 }

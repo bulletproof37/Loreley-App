@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { calculateStatistics } from '../src/utils/statistics';
 import { validateBooking } from '../src/utils/validation';
 import { isBusy, isRangeFree } from '../src/public/availability';
+import { housePrice } from '../src/utils/pricing';
+import { isDepositOnly, isPaymentOverdue } from '../src/utils/payment';
+import { getSpecialDayName, isGreyDay } from '../src/utils/holidays';
 import type { Block, Booking, House } from '../src/types';
 
 const house: House = { id: 1, name: 'Testhaus', price_per_night: 80, sort_order: 1 };
@@ -44,5 +47,43 @@ describe('Öffentlicher Kalender', () => {
     expect(isBusy(a, 1, '2026-05-04')).toBe(false);
     expect(isRangeFree(a, 1, '2026-05-04', '2026-05-06')).toBe(true);
     expect(isRangeFree(a, 1, '2026-04-29', '2026-05-02')).toBe(false);
+  });
+});
+
+describe('Preise nach Anreisedatum', () => {
+  const h = { ...house, next_price_per_night: 85, next_price_from: '2027-01-01' };
+  it('nimmt den neuen Preis erst für Anreisen ab dem Stichtag', () => {
+    expect(housePrice(h, '2026-12-31')).toBe(80);
+    expect(housePrice(h, '2027-01-01')).toBe(85);
+    expect(housePrice(h)).toBe(80);
+    expect(housePrice(house, '2027-05-01')).toBe(80);
+  });
+});
+
+describe('Zahlungsstatus', () => {
+  const r = booking({ status: 'reservation', created_at: new Date(2026, 2, 27, 23, 30).toISOString() });
+  it('meldet erst nach vier vollen Tagen', () => {
+    expect(isPaymentOverdue(r, new Date(2026, 2, 31, 23, 59))).toBe(false);
+    expect(isPaymentOverdue(r, new Date(2026, 3, 1, 0, 1))).toBe(true);
+  });
+  it('gilt nur für Reservierungen ohne Gesamtzahlung', () => {
+    const later = new Date(2026, 5, 1);
+    expect(isPaymentOverdue({ ...r, deposit_received: true }, later)).toBe(true);
+    expect(isPaymentOverdue({ ...r, payment_received: true }, later)).toBe(false);
+    expect(isPaymentOverdue({ ...r, status: 'booking' }, later)).toBe(false);
+  });
+  it('erkennt reine Anzahlungen', () => {
+    expect(isDepositOnly(booking({ deposit_received: true }))).toBe(true);
+    expect(isDepositOnly(booking({ deposit_received: true, payment_received: true }))).toBe(false);
+  });
+});
+
+describe('Feiertage und Ferien in Rheinland-Pfalz', () => {
+  it('benennt Feiertage und Ferien einschließlich Randtagen', () => {
+    expect(getSpecialDayName(new Date(2027, 4, 27))).toBe('Fronleichnam');
+    expect(getSpecialDayName(new Date(2027, 2, 26))).toBe('Karfreitag, Osterferien');
+    expect(getSpecialDayName(new Date(2027, 7, 6))).toBe('Sommerferien');
+    expect(isGreyDay(new Date(2027, 7, 9))).toBe(false);
+    expect(getSpecialDayName(new Date(2027, 0, 8))).toBe('Weihnachtsferien');
   });
 });
