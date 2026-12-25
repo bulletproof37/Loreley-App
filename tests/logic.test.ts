@@ -83,7 +83,11 @@ describe('Feiertage und Ferien in Rheinland-Pfalz', () => {
     expect(getSpecialDayName(new Date(2027, 4, 27))).toBe('Fronleichnam');
     expect(getSpecialDayName(new Date(2027, 2, 26))).toBe('Karfreitag, Osterferien');
     expect(getSpecialDayName(new Date(2027, 7, 6))).toBe('Sommerferien');
-    expect(isGreyDay(new Date(2027, 7, 9))).toBe(false);
     expect(getSpecialDayName(new Date(2027, 0, 8))).toBe('Weihnachtsferien');
+  });
+  it('hinterlegt nur Wochenenden und Feiertage grau, Ferientage nicht', () => {
+    expect(isGreyDay(new Date(2027, 2, 24))).toBe(false); // Mittwoch in den Osterferien
+    expect(isGreyDay(new Date(2027, 2, 26))).toBe(true);  // Karfreitag
+    expect(isGreyDay(new Date(2027, 2, 27))).toBe(true);  // Samstag
   });
 });

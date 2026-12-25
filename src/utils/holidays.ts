@@ -126,7 +126,7 @@ export function getSpecialDayName(date: Date): string | undefined {
   return [getGermanHolidays(date.getFullYear()).get(key), vacation].filter(Boolean).join(', ') || undefined;
 }
 
-/** Wochenende, Feiertag oder Ferientag: wird in der Timeline grau hinterlegt */
+/** Wochenende oder Feiertag: wird in der Timeline grau hinterlegt. Ferien stehen nur in der eigenen Zeile. */
 export function isGreyDay(date: Date): boolean {
-  return date.getDay() === 0 || date.getDay() === 6 || getSpecialDayName(date) !== undefined;
+  return date.getDay() === 0 || date.getDay() === 6 || getGermanHolidays(date.getFullYear()).has(formatDateKey(date));
 }

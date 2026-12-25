@@ -246,7 +246,7 @@ export default function YearTimeline({
         </div>
         <div className="flex items-center space-x-2">
           <div className="w-4 h-4 rounded bg-weekend border border-gray-300" />
-          <span className="text-gray-600">Wochenende/Feiertag/Ferien (RLP)</span>
+          <span className="text-gray-600">Wochenende/Feiertag (RLP)</span>
         </div>
       </div>
     </div>
