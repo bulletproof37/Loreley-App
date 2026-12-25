@@ -32,9 +32,8 @@ Node 22 oder neuer. `.env.example` nach `.env.local` kopieren und ausfüllen, da
 
        python3 scripts/sqlite_to_sql.py BACKUP.db ../import/import.sql ../import/zusatz-einstellungen.json
 
-6. **GitHub:** unter Settings > Secrets and variables > Actions > *Variables* `VITE_SUPABASE_URL` und
-   `VITE_SUPABASE_KEY` (öffentlicher Schlüssel) eintragen, unter Settings > Pages als Quelle
-   „GitHub Actions“ wählen. Jeder Push auf `main` veröffentlicht die Seite.
+6. **GitHub:** URL und öffentlichen Schlüssel in `.env.production` eintragen, unter Settings > Pages als
+   Quelle „GitHub Actions“ wählen. Jeder Push auf `main` veröffentlicht die Seite.
 7. Anmelden und **sofort** den zweiten Faktor einrichten, danach ein zweites Gerät hinzufügen.
 
 ## Öffentlicher Kalender

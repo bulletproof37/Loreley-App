@@ -12,9 +12,6 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    env:
-      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-      VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -23,14 +20,10 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Einstellungen prüfen
+      - name: Nur der öffentliche Schlüssel ist erlaubt
         run: |
-          test -n "$VITE_SUPABASE_URL" && test -n "$VITE_SUPABASE_KEY" || { echo "::error::Variablen VITE_SUPABASE_URL und VITE_SUPABASE_KEY fehlen"; exit 1; }
-          node -e '
-            const k = process.env.VITE_SUPABASE_KEY;
-            const jwt = k.split(".")[1];
-            const role = jwt && JSON.parse(Buffer.from(jwt, "base64url")).role;
-            if (k.startsWith("sb_secret_") || role === "service_role") { console.log("::error::Das ist der GEHEIME Schlüssel. Sofort in Supabase erneuern!"); process.exit(1); }'
+          grep -qE '^VITE_SUPABASE_URL=https://[a-z0-9]+\.supabase\.co$' .env.production
+          grep -qE '^VITE_SUPABASE_KEY=sb_publishable_[A-Za-z0-9_-]+$' .env.production || { echo "::error::In .env.production steht kein öffentlicher Schlüssel"; exit 1; }
       - run: npm ci
       - run: npm test
       - run: npm run build
